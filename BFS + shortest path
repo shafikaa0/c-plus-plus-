@@ -1,0 +1,111 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+void BFS(vector<vector<int>>& adj, int s, int V) {
+
+    // Initialization
+    vector<string> color(V, "white");
+    vector<int> d(V, INT_MAX);
+    vector<int> pred(V, -1);
+
+    // Initialize source
+    color[s] = "gray";
+    d[s] = 0;
+
+    // Put source in the queue
+    queue<int> Q;
+    Q.push(s);
+
+    while (!Q.empty()) {
+        int u = Q.front();
+        Q.pop();
+
+        for (int v : adj[u]) {
+            if (color[v] == "white") {
+                color[v] = "gray";
+                d[v] = d[u] + 1;
+                pred[v] = u;
+
+                Q.push(v);
+            }
+        }
+
+        color[u] = "black";
+    }
+
+    // Printing BFS results
+    cout << "Vertex\tDistance\tPredecessor\n";
+
+    for (int i = 0; i < V; i++) {
+        cout << i << "\t";
+
+        if (d[i] == INT_MAX)
+            cout << "INF\t\t";
+        else
+            cout << d[i] << "\t\t";
+
+        if (pred[i] == -1)
+            cout << "NULL\n";
+        else
+            cout << pred[i] << "\n";
+    }
+
+    // Shortest path
+    int destination;
+    cout << "Enter destination vertex: ";
+    cin >> destination;
+
+    if (d[destination] == INT_MAX) {
+        cout << "No path exists\n";
+        return;
+    }
+
+    vector<int> path;
+    int v = destination;
+
+    while (v != -1) {
+        path.push_back(v);
+        v = pred[v];
+    }
+
+    reverse(path.begin(), path.end());
+
+    cout << "Shortest path: ";
+
+    for (int i = 0; i < path.size(); i++) {
+        cout << path[i];
+
+        if (i != path.size() - 1)
+            cout << " -> ";
+    }
+
+    cout << "\nShortest distance: " << d[destination] << "\n";
+}
+
+int main() {
+    int V, E;
+
+    cout << "Enter number of vertices and edges: ";
+    cin >> V >> E;
+
+    vector<vector<int>> adj(V);
+
+    cout << "Enter edges (u v):\n";
+
+    for (int i = 0; i < E; i++) {
+        int u, v;
+        cin >> u >> v;
+
+        adj[u].push_back(v);
+        adj[v].push_back(u);
+    }
+
+    int s;
+
+    cout << "Enter source vertex: ";
+    cin >> s;
+
+    BFS(adj, s, V);
+
+    return 0;
+}
